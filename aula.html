@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Juegos del aula en pantalla · Tool Box</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1f3a5f">
+<style>
+/* Tapete a pantalla completa con el color de la función ejecutiva. Los botones van abajo: en la pizarra (PIM) el alumnado no llega arriba. */
+:root{--ink:#1c2b3a;--dk:#1f3a5f;--pri:#2f6fb0;--line:#c9d3df;--mat:#eef3f8;--edge:#2f6fb0;--u:clamp(15px,1.05vw + .55vh,30px)}
+body[data-fe=ci]{--mat:#fde2e0;--edge:#b93a33}
+body[data-fe=mt]{--mat:#dbeafe;--edge:#2560b8}
+body[data-fe=fc]{--mat:#fff3c4;--edge:#8a6500}
+body[data-fe=pl]{--mat:#d9f2e3;--edge:#1f7349}
+body[data-fe=re]{--mat:#ebe0f7;--edge:#6b41a8}
+body.calm{--mat:#f3f3f1}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--mat);color:var(--ink);font:var(--u)/1.35 system-ui,Segoe UI,Arial,sans-serif;display:flex;flex-direction:column;min-height:100dvh;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button,.btn{font:inherit;color:var(--dk);background:#fff;border:2px solid var(--edge);border-radius:.6em;min-height:48px;padding:.35em .9em;cursor:pointer;touch-action:manipulation;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:focus-visible,a:focus-visible{outline:4px solid #f2b705;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+header{background:var(--dk);color:#fff;display:flex;gap:.5em;align-items:center;flex-wrap:wrap;padding:.4em .7em;font-size:max(15px,.8em)}
+header h1{font-size:1.35em;margin:0 auto 0 .3em}
+header button,header .btn{border-color:#fff;background:transparent;color:#fff}
+header button.on{background:#fff;color:var(--dk)}
+#rules{background:#fff;padding:.45em .9em;display:flex;gap:.2em 1.6em;flex-wrap:wrap;align-items:center;font-size:.86em}
+#rules ol{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.1em 1.6em;flex:1}
+#rules li b{color:var(--edge)}
+body>*{flex-shrink:0}
+#stage{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em;padding:.7em}
+#stage>*{flex-shrink:0}
+#msg{align-self:center;min-height:1.5em;font-size:1.25em;font-weight:700;text-align:center;padding:0 .6em;max-width:60ch}
+#msg.ok{color:#155f38}#msg.no{color:#7a3d00}
+#prog{display:flex;gap:.35em;justify-content:center;flex-wrap:wrap}
+#prog i{width:1em;height:1em;border-radius:50%;background:#fff;border:2px solid var(--edge)}#prog i.f{background:var(--edge)}
+#dock{display:flex;gap:.7em;align-items:center;justify-content:center;flex-wrap:wrap;padding:.4em .7em .7em}
+#dock button{min-height:3.4em;min-width:6em;font-weight:700;font-size:1.15em}
+#dock button.main{background:var(--edge);color:#fff}
+#turns{display:flex;gap:.5em;align-items:center;justify-content:center;flex-wrap:wrap;padding:.2em .7em;font-size:.9em}
+#turns span{padding:.2em .8em;border-radius:99px;border:2px solid transparent;opacity:.6}
+#turns span.on{background:#fff;border-color:var(--edge);opacity:1;font-weight:700}
+#turns button{min-height:44px;font-size:.9em;padding:.2em .7em}
+footer{font-size:12px;line-height:1.3;text-align:center;padding:0 .8em .5em;color:#33475a}
+/* carta: borde inferior grueso, como una tarjeta plastificada sobre la mesa */
+.c{background:#fff;border:3px solid var(--edge);border-bottom-width:8px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15em;padding:.35em;text-align:center;color:var(--ink);line-height:1.1;min-width:0;min-height:0}
+.c img{width:100%;height:auto;max-height:100%;object-fit:contain;pointer-events:none;min-height:0}
+.c.sel{background:#fff7d1;border-color:#8a6500}.c.done{background:#dff3e6;border-color:#1f7349}.c.bad{background:#ffe3c9;border-color:#a64b00}
+.c.hint{outline:6px solid #f2b705}
+.big{width:min(38vh,60vw);font-size:1.5em;font-weight:700}
+.big img{width:min(26vh,44vw)}
+.num{width:min(44vh,70vw);height:min(38vh,52vw);font-weight:800}
+.grid{display:grid;gap:.6em;justify-content:center}
+.row{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center;align-items:stretch}
+.five .c{width:min(17vw,26vh);font-size:.95em}
+.five .c img{width:min(13vw,18vh)}
+.objs{grid-template-columns:repeat(5,min(16vw,15.4vh))}
+.objs .c{font-size:max(12px,.72em);padding:.2em}.objs img{width:70%}
+.bag{display:flex;gap:.3em;background:#fff;border:3px dashed var(--edge);border-radius:.8em;padding:.3em .7em;min-height:4em;align-items:center;flex-wrap:wrap;justify-content:center;max-width:96vw}
+.bag img{width:3.2em;height:3.2em}
+.mem{grid-template-columns:repeat(5,min(17vw,17vh));grid-auto-rows:min(17vw,13.5vh)}
+.mem .c{font-size:min(8vw,7vh);font-weight:800}.mem .c.back{background:var(--edge);color:#fff}
+.bd{display:grid;gap:3px;background:var(--edge);border:4px solid var(--edge);border-radius:.6em;overflow:hidden}
+.bd>*{background:#fff;border:0;border-radius:0;padding:0;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;font-weight:700;font-size:min(3.4vh,4vw);line-height:1}
+.ruta{grid-template-columns:repeat(6,min(7.2vh,14vw));grid-auto-rows:min(7.2vh,14vw)}
+.bd .ob{background:#5b6b7b}.bd .go{background:#ffe08a}.bd .st{background:#cfe3fb}.bd .ck{background:#e6d5fb}
+.bd .fog{background:#b9c6d3}.bd .road{background:#fff}.bd .cut{background:#ffd3cf}.bd .way{box-shadow:inset 0 0 0 6px #2560b8}
+.pawn{position:absolute;width:62%;height:62%;border-radius:50%;background:#e5534b;border:3px solid #fff;box-shadow:0 0 0 2px var(--ink)}
+.slots{display:flex;gap:.5em;justify-content:center;flex-wrap:wrap}
+.slots .c{width:min(16vw,18vh);min-height:min(16vw,18vh);font-size:max(12px,.8em)}
+.slots .c.empty{background:transparent;border-style:dashed;color:var(--edge);font-size:1.6em;font-weight:800}
+.slots .c img{width:min(10vw,11vh)}
+.arr .c{width:min(14vw,10vh);min-height:min(14vw,8vh);font-size:min(7vw,4.6vh);padding:0;font-weight:800}
+.trop{grid-template-columns:repeat(8,min(11vw,13vh));grid-auto-rows:min(11vw,13vh)}
+.trop .red{background:#ffc9c4}.trop .ps{display:flex;flex-wrap:wrap;gap:2px;position:absolute;inset:auto 2px 2px;justify-content:center}
+.trop small{position:absolute;top:3px;left:5px;font-size:max(11px,.5em);font-weight:600}
+#dock .ar{font-size:2em;min-width:2.4em;min-height:1.95em;padding:0}
+.emo{grid-template-columns:repeat(4,min(21vw,24vh))}.emo .c{flex-direction:row;font-size:max(12px,.85em)}.emo .c>span:first-child{width:min(9vw,7vh);flex:none}
+.pc{width:1.5em;height:1.5em;border-radius:50%;color:#fff;font-size:min(2.4vh,3vw);display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 0 0 1px var(--ink)}
+.die{width:min(12vh,18vw);height:min(12vh,18vw)}
+.trip{background:#fff;border:4px solid #a64b00;border-radius:.8em;padding:.6em 1.2em;text-align:center;font-size:1.3em;font-weight:700}
+.menu{display:grid;gap:.8em;grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr));width:min(96vw,76em);align-content:center}
+.menu a{display:block;text-decoration:none;color:var(--ink);background:var(--m);border-bottom:8px solid var(--e);border-radius:.8em;padding:.8em 1em;min-height:5.4em}
+.menu b{display:block;font-size:1.2em}.menu span{font-size:.85em}
+.sum{columns:2;font-size:1em;text-align:left}.sum div{break-inside:avoid;padding:.15em 0}
+.endq{background:#fff;border-radius:.8em;border-left:.5em solid var(--edge);padding:.8em 1.2em;font-size:1.2em;max-width:42ch}
+@media (max-width:620px){header h1{width:100%;order:-1;margin:0}#rules{font-size:14px}.sum{columns:1}.trop{grid-template-columns:repeat(6,15vw);grid-auto-rows:13vw}#dock button{min-width:4.6em;font-size:1em}.five .c{width:28vw}.five .c img{width:20vw}.slots .c{width:28vw;min-height:26vw}.slots .c img{width:18vw}.arr .c{width:15vw;min-height:14vw}#stage{justify-content:flex-start}#full{display:none}.emo{grid-template-columns:repeat(2,44vw)}.emo .c{font-size:15px;min-height:52px}#dock .ar{font-size:1.6em}.objs{grid-template-columns:repeat(5,17.5vw)}}
+</style>
+</head>
+<body>
+<header><a class="btn" id="back" href="index.html">← Tool Box</a><h1 id="ttl">Juegos del aula en pantalla</h1><span id="lv" role="group" aria-label="Nivel"></span><button id="read" hidden>Leer reglas</button><button id="snd" aria-pressed="true">Con sonido</button><button id="full">Pantalla completa</button></header>
+<div id="rules" hidden></div>
+<main id="stage"></main>
+<div id="msg" role="status" aria-live="polite"></div>
+<div id="prog" role="img"></div>
+<div id="turns" hidden></div>
+<div id="dock"></div>
+<footer>Pictogramas: ARASAAC (arasaac.org). Autor: Sergio Palao. Propiedad del Gobierno de Aragón. Licencia CC BY-NC-SA.</footer>
+<script>
+'use strict';
+var $=function(s){return document.querySelector(s)},PIC={},S={},cur=null,num=0,lev=0,sound=true,ids=[],T={n:2,i:0};
+var FE={ci:['Control inhibitorio','#fde2e0','#e5534b','¿En qué momentos de la clase tienes que esperar, como en el juego?'],mt:['Memoria de trabajo','#dbeafe','#3b82f6','¿Cuándo tienes que recordar varias cosas seguidas en clase?'],fc:['Flexibilidad cognitiva','#fff3c4','#e0a800','¿Qué haces cuando algo cambia y no lo esperabas?'],pl:['Planificación','#d9f2e3','#2f9e69','¿Qué cosas haces mejor si piensas antes los pasos?'],re:['Regulación emocional','#ebe0f7','#8e5fd0','¿Qué estrategia te puede servir hoy en el recreo o en clase?']};
+var MARK=[['●','Equipo 1','#c0392b'],['■','Equipo 2','#2471a3'],['▲','Equipo 3','#1e8449'],['★','Equipo 4','#7d3c98']];
+try{if(localStorage.getItem('tb_calm')==='true')document.body.classList.add('calm')}catch(e){}
+/* utilidades */
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function rnd(n){return Math.floor(Math.random()*n)}
+function rep(n,f){var h='';for(var i=0;i<n;i++)h+=f(i);return h}
+function later(f,ms){ids.push(setTimeout(f,ms))}
+function img(w){var p=PIC[w];return p?'<img alt="" src="data:image/webp;base64,'+p.b+'">':''}
+function card(a,v,inner,cls,label){return '<button class="c '+(cls||'')+'" data-a="'+a+'" data-v="'+v+'"'+(label?' aria-label="'+label+'"':'')+'>'+inner+'</button>'}
+function pic(a,v,w,cls){return card(a,v,img(w)+'<span>'+w+'</span>',cls)}
+function stage(h){$('#stage').innerHTML=h}
+function dock(l){$('#dock').innerHTML=l.map(function(b){return '<button data-a="'+b[0]+'" data-v="'+(b[3]===undefined?'':b[3])+'" class="'+(b[2]||'')+'">'+b[1]+'</button>'}).join('')}
+function say(t,k){var m=$('#msg');m.className=k||'';m.textContent=t}
+function good(t){say(t,'ok');beep(660,.12)}
+function soft(t){say(t,'no');beep(240,.14)}
+function prog(d,t){$('#prog').innerHTML=rep(t,function(i){return '<i class="'+(i<d?'f':'')+'"></i>'});$('#prog').setAttribute('aria-label',t?d+' de '+t:'')}
+var AC=null;
+function beep(f,d){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.1;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function turns(){var on=cur&&cur.turnos,t=$('#turns');t.hidden=!on;if(!on)return;
+  t.innerHTML=rep(T.n,function(i){return '<span class="'+(i===T.i?'on':'')+'"'+(i===T.i?' aria-current="true"':'')+'>'+(T.n===1?'Todo el grupo':MARK[i][0]+' '+MARK[i][1])+'</span>'})+'<button data-a="_teams">Cambiar equipos</button>'}
+function pass(){T.i=(T.i+1)%T.n;turns()}
+function end(t,extra){S.over=true;good(t);beep(880,.3);stage('<div class="endq"><b>Para cerrar:</b> '+FE[cur.fe][3]+'</div>'+(extra||''));dock([['_again','Jugar otra vez','main'],['_menu','Otro juego']])}
+function bfs(w,h,bl,s,g){var q=[s],pr={};pr[s]=-1;while(q.length){var c=q.shift();if(c===g){var p=[];while(c!==-1){p.unshift(c);c=pr[c]}return p}near(w,h,c).forEach(function(n){if(!bl[n]&&pr[n]===undefined){pr[n]=c;q.push(n)}})}return null}
+function near(w,h,c){var x=c%w,y=Math.floor(c/w),r=[];if(y>0)r.push(c-w);if(x<w-1)r.push(c+1);if(y<h-1)r.push(c+w);if(x>0)r.push(c-1);return r}
+/* palabras */
+var ANI=['perro','gato','conejo','caballo','vaca','oveja','cerdo','gallina','tortuga','delfín','ratón','pato','burro','león','mono','elefante','jirafa','rana','caracol','búho'];
+var FOOD=['manzana','pera','fresa','pan','leche','queso','huevo','tomate','zanahoria','sopa'],OBJ=['mesa','silla','cama','lápiz','libro','coche','puerta','reloj','zapato','pelota'];
+var BAG=['cuaderno','gorra','libro','botella','gafas de sol','paraguas','calcetines','jersey','guantes','pelota','lápiz','cepillo de dientes','bañador','plátano','llave'];
+var SETS=[['llave','lápiz','pelota','vaso','libro'],['gorra','tijeras','manzana','reloj','taza'],['zapato','cuchara','goma','plátano','teléfono']];
+var DAYS=[['La mañana',['suena el despertador','desayuno','cojo la mochila','voy en guagua','llego al cole'],[0,2,4]],
+['Lavarse las manos',['abrir el grifo','poner jabón','frotar las manos','aclarar','secar con la toalla'],[1,3,4]],
+['Lavarse los dientes',['cojo mi cepillo','pongo un poco de pasta','me cepillo los dientes','me enjuago la boca','sonrío con los dientes limpios'],[1,2,3]],
+['El bocadillo',['cojo dos trozos de pan','pongo queso en el pan','cierro el bocadillo','me lo como','recojo la mesa'],[0,1,3]],
+['La planta',['tenemos una semilla','la plantamos en la tierra','la regamos cada día','sale una plantita','crece una flor'],[1,2,4]]];
+var SIT=[['Pierdo la partida','jugar'],['Me regalan un juguete','regalo'],['Alguien me quita mi sitio','silla'],['Oigo un ruido fuerte','tormenta'],['Mañana hay una prueba','escribir'],['Gano la carrera','correr'],['Se me rompe el lápiz','lápiz'],['Me equivoco leyendo en voz alta','leer'],['Llueve y no podemos salir','lluvia'],['Es mi cumpleaños','tarta']];
+var EMO=['alegre','triste','enfadado','asustado','nervioso','orgulloso','sorprendido','avergonzado'];
+/* cada tropiezo: texto y efecto [tipo, valor] */
+var TRIP=[['Vuelves dos casillas','back',2],['Vuelves tres casillas','back',3],['Pierdes el próximo turno','skip',1],['Vuelves una casilla','back',1],['Cuentan contigo hasta diez en voz alta','none',0],['Los demás equipos avanzan una casilla','others',1],['Te quedas donde estás y esperas un turno','skip',1],['La próxima vez avanzas solo una casilla','slow',1]];
+var TRIPALL=[['Todos los equipos vuelven una casilla','all',-1],['Todos los equipos vuelven dos casillas','all',-2]];
+var STRAT=[['Respirar tres veces','respiro hondo'],['Pedir ayuda','ayudar'],['Contar hasta cinco','cuento con los dedos'],['Decir «no pasa nada»','tranquilo'],['Pedir una pausa','me paro'],['Cambiar de sitio','caminar']];
+var DIR={U:['↑','arriba',0,-1],R:['→','derecha',1,0],D:['↓','abajo',0,1],L:['←','izquierda',-1,0]};
+var G={
+1:{t:'La Palmada',fe:'ci',rules:['Miren la carta antes de tocar.','Si es un animal, palmada. Si no lo es, siguiente carta.','Diez palmadas seguidas entre todos.'],x:'Con una comida, golpe en la mesa.',
+ start:function(){var o=sh(FOOD.concat(OBJ));S={d:sh(ANI.concat(o)),k:0,ok:0};this.draw();say('¿Es un animal?')},
+ draw:function(){var w=S.d[S.k];prog(S.ok,10);stage('<div class="c big">'+img(w)+'<span>'+w+'</span></div>');dock([['clap','👏 Palmada','main']].concat(lev?[['hit','✊ Golpe','main']]:[],[['next','Siguiente carta']]))},
+ act:function(a){var w=S.d[S.k],r=ANI.indexOf(w)>=0?'clap':lev&&FOOD.indexOf(w)>=0?'hit':'next';
+  if(a===r){if(a==='clap'){S.ok++;good('¡Bien! '+w+' es un animal.')}else if(a==='hit')good('¡Bien! '+w+' es comida.');else good('Bien visto: no había que tocar.')}
+  else{S.ok=0;soft((r==='clap'?'Era un animal: ':r==='hit'?'Era comida: ':'No había que tocar: ')+w+'. La cuenta vuelve a empezar.')}
+  S.k++;if(S.ok>=10){prog(10,10);return end('¡Diez palmadas seguidas! Lo ha conseguido la mesa entera.')}if(S.k>=S.d.length)return end('Se acabó la baraja. Buen trabajo de toda la mesa.');this.draw()}},
+2:{t:'Al Revés',fe:'ci',turnos:1,rules:['Si el número está grande, se dice «pequeño».','Si está pequeño, se dice «grande».','Cada equipo, una carta. Cinco seguidas entre todos.'],x:'Cada tres cartas cambia la regla: hay que decir el número que viene después.',goal:[5,6],
+ start:function(){S={ok:0,c:0};this.neu();say('Piensa y toca lo contrario de lo que ves.')},
+ neu:function(){S.n=1+rnd(9);S.big=rnd(2);S.mode=lev?Math.floor(S.c/3)%2:0;prog(S.ok,this.goal[lev]);
+  stage((lev?'<div class="endq">Regla de ahora: <b>'+(S.mode?'el número que viene después':'al revés')+'</b></div>':'')+'<div class="c num" style="font-size:'+(S.big?'min(34vh,46vw)':'min(8vh,11vw)')+'">'+S.n+'</div>');
+  dock(S.mode?sh([S.n-1,S.n,S.n+1]).map(function(v){return ['n',v,'main',v]}):[['g','GRANDE','main'],['p','PEQUEÑO','main']])},
+ act:function(a,v){var ok=S.mode?+v===S.n+1:(a==='g')!==!!S.big;S.c++;
+  if(ok){S.ok++;good('¡Eso es!')}else{S.ok=0;soft(S.mode?'Después del '+S.n+' viene el '+(S.n+1)+'. Volvemos a contar.':'Estaba '+(S.big?'grande':'pequeño')+', se dice lo contrario. Volvemos a contar.')}
+  if(S.ok>=this.goal[lev]){prog(1,1);return end('¡Seguidas y sin fallo!')}
+  pass();if(lev&&S.c%3===0){say('¡Cambia la regla!','no');beep(880,.35)}this.neu()}},
+3:{t:'La Mochila',fe:'mt',turnos:1,rules:['Repite en orden todo lo que hay en la mochila.','Después añade un objeto nuevo.','Si te atascas, pide una pista. Entre todos, diez objetos.'],x:'La mochila está cerrada: no se ve lo que hay dentro.',
+ start:function(){S={l:[],k:0};this.draw();say('Me voy de viaje y meto en la mochila… Elige el primer objeto.')},
+ draw:function(h){prog(S.l.length,10);
+  stage('<div class="bag" aria-label="Mochila">'+img('mochila')+(lev?'<b>'+S.l.length+' dentro</b>':S.l.length?S.v.map(img).join(''):'<b>Vacía</b>')+'</div><div class="grid objs">'+BAG.map(function(w,i){var p=S.l.indexOf(w);return pic('o',i,w,(p>=0&&p<S.k?'done':'')+(h===w?' hint':''))}).join('')+'</div>');dock([['tip','Pedir una pista']]);$('#dock button').disabled=S.k>=S.l.length},
+ act:function(a,v){if(a==='tip'){say('La pista: '+S.l[S.k]+'.');return this.draw(S.l[S.k])}
+  var w=BAG[+v];
+  if(S.k<S.l.length){if(w===S.l[S.k]){S.k++;beep(520,.08);say(S.k<S.l.length?'Bien. ¿Qué venía después?':'¡Lista completa! Ahora añade un objeto nuevo.','ok')}
+   else if(S.l.indexOf(w)>=0&&S.l.indexOf(w)<S.k)return;
+   else{S.l=S.l.slice(0,Math.ceil(S.l.length/2));S.k=0;S.v=sh(S.l);soft('La lista se ha roto. Seguimos con la mitad: '+S.l.join(', ')+'.');pass()}}
+  else{if(S.l.indexOf(w)>=0){say('Ese ya está dentro. Elige uno nuevo.');return}
+   S.l.push(w);S.v=sh(S.l);S.k=0;if(S.l.length>=10){prog(10,10);return end('¡Mochila llena! Diez objetos entre todos.')}good('Metemos: '+w+'. Turno del siguiente: repite desde el principio.');pass()}
+  this.draw()}},
+4:{t:'Parejas que Suman',fe:'mt',turnos:1,rules:['Levanta dos cartas.','Si suman 10, se quedan. Si no, se tapan en el mismo sitio.','Solo toca las cartas quien tiene el turno.'],x:'Ahora las parejas suman 20.',
+ start:function(){var p=lev?[1,2,3,4,5,6,7,8,9,10]:[0,1,2,3,4,5,1,2,3,4],s=lev?20:10,d=[];p.forEach(function(x){d.push(x,s-x)});S={s:s,d:sh(d),up:[],ok:{}};this.draw();say('Busquen las diez parejas que suman '+s+'.')},
+ draw:function(){prog(Object.keys(S.ok).length/2,10);
+  stage('<div class="grid mem">'+S.d.map(function(n,i){var v=S.ok[i]||S.up.indexOf(i)>=0;return card('c',i,v?n:'?',S.ok[i]?'done':v?'sel':'back',v?'Carta '+n:'Carta tapada '+(i+1))}).join('')+'</div>');
+  dock([['hide','Volver a tapar','main']]);$('#dock button').disabled=S.up.length<2},
+ act:function(a,v){if(a==='hide'){S.up=[];pass();say('Turno del siguiente.');return this.draw()}
+  v=+v;if(S.up.length>1||S.ok[v]||S.up.indexOf(v)>=0)return;S.up.push(v);
+  if(S.up.length===2){var x=S.d[S.up[0]],y=S.d[S.up[1]];if(x+y===S.s){S.ok[S.up[0]]=S.ok[S.up[1]]=1;S.up=[];good(x+' + '+y+' = '+S.s+'. ¡Pareja!');if(Object.keys(S.ok).length===20){prog(10,10);return end('¡Diez parejas! No quedan cartas.')}pass()}
+   else soft(x+' + '+y+' = '+(x+y)+'. Fíjense dónde están y tápenlas.')}
+  this.draw()}},
+5:{t:'Cambia la Regla',fe:'fc',url:'flexibilidad.html'},
+6:{t:'Ruta en Cinco Pasos',fe:'pl',turnos:1,rules:['Piensa la ruta y pon hasta cinco flechas en fila.','Después, la ficha sigue las flechas.','Si choca, vuelve a la salida y se corrige.'],x:'Hay cinco obstáculos y hay que pasar por la estrella antes de llegar.',
+ start:function(){var s,g,c,b,ok=false;while(!ok){b={};var a=sh(Array.from({length:36},function(_,i){return i}));s=a[0];g=a[1];c=lev?a[2]:-1;for(var i=0;i<(lev?5:2);i++)b[a[3+i]]=1;
+   if(lev){var p=bfs(6,6,b,s,c),q=bfs(6,6,b,c,g);ok=p&&q&&p.length+q.length-2>=6&&p.length+q.length-2<=10}else{var r=bfs(6,6,b,s,g);ok=r&&r.length===6}}
+  S={s:s,g:g,c:c,b:b,p:s,k:lev?0:1,r:[],try:0};this.draw();say(lev?'Primero la estrella y luego la meta. Pueden hacerlo en varias tandas.':'¿Qué camino lleva a la meta?')},
+ draw:function(m){prog(0,0);stage('<div class="bd ruta" role="img" aria-label="Tablero de seis por seis">'+rep(36,function(i){return '<div class="'+(S.b[i]?'ob':i===S.g?'go':i===S.s?'st':i===S.c?'ck':'')+'">'+(i===S.g?'🏁':i===S.c?'⭐':S.b[i]?'':'')+(i===S.p?'<span class="pawn"></span>':'')+'</div>'})+'</div><div class="slots arr">'+rep(5,function(i){var r=S.r[i];return card('del',i,r?DIR[r][0]:i+1,(r?'':'empty')+(m===i?' sel':''),r?'Flecha '+DIR[r][1]+', tocar para quitar':'Hueco '+(i+1))})+'</div>');
+  dock(Object.keys(DIR).map(function(k){return ['d',DIR[k][0],'ar',k]}).concat([['go','Mover la ficha','main']]));
+  Object.keys(DIR).forEach(function(k,i){document.querySelectorAll('#dock button')[i].setAttribute('aria-label','Flecha '+DIR[k][1])})},
+ act:function(a,v){if(S.busy)return;if(a==='d'){if(S.r.length<5)S.r.push(v);return this.draw()}if(a==='del'){S.r.splice(+v,1);return this.draw()}
+  if(!S.r.length)return say('Primero pon las flechas en fila.');S.busy=true;var me=this,i=0;
+  (function step(){if(i>=S.r.length){S.busy=false;S.r=[];me.draw();if(S.p===S.g&&!S.k)say('Falta pasar por la estrella.','no');else say('Vas bien. Pon otra fila de flechas desde aquí.');return}
+   var d=DIR[S.r[i]],x=S.p%6+d[2],y=Math.floor(S.p/6)+d[3],n=y*6+x;
+   if(x<0||x>5||y<0||y>5||S.b[n]){var bad=i+1;S.p=S.s;S.k=lev?0:1;S.busy=false;me.draw(i);soft('Choca en el paso '+bad+'. Cambia esa flecha y prueba otra vez.');return}
+   S.p=n;if(n===S.c)S.k=1;beep(440,.06);me.draw(i);i++;
+   if(n===S.g&&S.k){later(function(){good('¡Llegó a la meta!');S.wins=1;dock([['_again','Otro tablero','main'],['_menu','Otro juego']]);S.over=true;prog(1,1);$('#stage').insertAdjacentHTML('beforeend','<div class="endq"><b>Para cerrar:</b> '+FE.pl[3]+'</div>');var t=T.i;pass()},400);return}
+   later(step,550)})()}},
+7:{t:'El Mapa Partido',fe:'pl',rules:['Cada equipo mira solo su trozo y se lo cuenta a los demás sin enseñarlo.','Con el mapa tapado, acuerden el camino y márquenlo.','Cuando estén de acuerdo, uno mueve la ficha.'],x:'El mapa tiene cuatro trozos y dos calles cortadas.',
+ start:function(){var w=6,h=lev?6:4,b,cut,s,g,p,ok=false;while(!ok){b={};cut=[];s=rnd(h)*w;g=rnd(h)*w+w-1;for(var i=0;i<w*h;i++)if(i!==s&&i!==g&&Math.random()<.34)b[i]=1;
+   ok=true;for(var c=0;c<(lev?2:1)&&ok;c++){p=bfs(w,h,b,s,g);if(!p||p.length<5){ok=false;break}var m=p[1+rnd(p.length-2)];b[m]=2;cut.push(m)}
+   if(ok){p=bfs(w,h,b,s,g);ok=!!p&&p.length>=7}}
+  S={w:w,h:h,b:b,s:s,g:g,way:[s],p:s,see:0,seen:{}};this.draw();say('Empiecen por mirar los trozos, de uno en uno. Los demás cierran los ojos.')},
+ piece:function(i){return (i%S.w<S.w/2?1:2)+(lev&&Math.floor(i/S.w)>=S.h/2?2:0)},
+ draw:function(){var me=this,c=S.h>4?'min(8.2vh,14vw)':'min(12vh,14vw)';prog(0,0);
+  stage('<div class="bd" style="grid-template-columns:repeat('+S.w+','+c+');grid-auto-rows:'+c+'">'+rep(S.w*S.h,function(i){var v=S.see===me.piece(i)||S.seen[i],b=S.b[i],o=S.way.indexOf(i);
+   var k=i===S.s?'st':i===S.g?'go':!v?'fog':b===2?'cut':b?'ob':'road',n=i===S.s?'la escuela':i===S.g?'el parque':!v?'tapado':b===2?'calle cortada':b?'edificio':'calle';
+   return '<button data-a="m" data-v="'+i+'" class="'+k+(o>=0?' way':'')+'" aria-label="Fila '+(Math.floor(i/S.w)+1)+', columna '+(i%S.w+1)+', '+n+'">'+(i===S.s?'🏫':i===S.g?'🌳':v&&b===2?'🚧':'')+(i===S.p?'<span class="pawn" style="width:38%;height:38%;right:4%;bottom:4%"></span>':'')+'</button>'})+'</div>');
+  dock(S.see?[['see','Ya lo sé: tapar el trozo '+S.see,'main',S.see]]:Array.from({length:lev?4:2},function(_,i){return ['see','Ver trozo '+(i+1),'',i+1]}).concat([['tip','Pedir una pista'],['go','Mover la ficha','main']]))},
+ act:function(a,v){if(S.busy)return;v=+v;
+  if(a==='see'){S.see=S.see?0:v;say(S.see?'Solo mira el equipo '+S.see+'. Blanco: calle. Gris: edificio. Con valla: calle cortada.':'Ahora cuéntenlo con palabras: arriba, abajo, al lado de la escuela…');return this.draw()}
+  if(a==='m'){if(S.see)return say('Tapen el trozo antes de marcar el camino.');var l=S.way[S.way.length-1];if(v===l&&S.way.length>1)S.way.pop();else if(S.way.indexOf(v)<0&&near(S.w,S.h,l).indexOf(v)>=0)S.way.push(v);else return say('Marca una casilla que esté al lado de la última. Para borrar, toca la última.');beep(440,.05);return this.draw()}
+  if(a==='tip'){var i=0;while(i<S.way.length&&!S.b[S.way[i]])i++;S.way=S.way.slice(0,i);var L=S.way[S.way.length-1],bl={};for(var q in S.b)bl[q]=1;S.way.slice(0,-1).forEach(function(x){bl[x]=1});var p=bfs(S.w,S.h,bl,L,S.g);if(!p){S.way=[S.s];p=bfs(S.w,S.h,S.b,S.s,S.g)}if(p.length>1)S.way.push(p[1]);say('La pista: el camino marcado va bien hasta aquí.');return this.draw()}
+  if(S.way[S.way.length-1]!==S.g)return say('El camino todavía no llega al parque.');
+  S.busy=true;var me=this,k=0;(function step(){k++;var n=S.way[k];if(S.b[n]){S.seen[n]=1;S.way=S.way.slice(0,k);S.p=S.s;S.busy=false;me.draw();soft(S.b[n]===2?'Esa calle está cortada. La ficha vuelve a la escuela; busquen otro camino.':'Ahí hay un edificio. La ficha vuelve a la escuela; busquen otro camino.');return}
+   S.p=n;S.seen[n]=1;beep(440,.05);me.draw();if(n===S.g){later(function(){end('¡El equipo ha llegado al parque!')},700);return}later(step,450)})()}},
+8:{t:'Tropiezos',fe:'re',turnos:1,rules:['Tira el dado y avanza.','En una casilla roja hay un tropiezo: di qué sientes y elige una estrategia.','La partida acaba cuando llega el primero, y todos cuentan su estrategia.'],x:'Hay ocho casillas rojas y algunos tropiezos afectan a todos.',
+ start:function(){var r=[],a=sh(Array.from({length:20},function(_,i){return i+2}));while(r.length<(lev?8:4))r.push(a.pop());S={r:r,p:[0,0,0,0],sk:[0,0,0,0],sl:[0,0,0,0],die:0,used:{},d:[]};T.i=0;turns();this.draw();say('Recuerden: se puede tropezar, y luego se sigue.')},
+ board:function(){return '<div class="bd trop" role="img" aria-label="Tablero de 24 casillas">'+rep(24,function(i){return '<div class="'+(i===0?'st':i===23?'go':S.r.indexOf(i)>=0?'red':'')+'"><small>'+(i===0?'Sal':i===23?'🏁':i)+'</small><span class="ps">'+rep(T.n,function(k){return S.p[k]===i?'<span class="pc" style="background:'+MARK[k][2]+'">'+MARK[k][0]+'</span>':''})+'</span></div>'})+'</div>'},
+ dieSvg:function(n){var P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n]||[];return '<svg class="die" viewBox="0 0 60 60" role="img" aria-label="Dado: '+(n||'sin tirar')+'"><rect x="2" y="2" width="56" height="56" rx="10" fill="#fff" stroke="#1c2b3a" stroke-width="3"/>'+P.map(function(k){return '<circle cx="'+(15+15*(k%3))+'" cy="'+(15+15*Math.floor(k/3))+'" r="5" fill="#1c2b3a"/>'}).join('')+'</svg>'},
+ draw:function(){prog(0,0);stage(this.board()+this.dieSvg(S.die));dock([['roll','Tirar el dado','main']])},
+ next:function(){pass();var g=0;while(S.sk[T.i]&&g++<8){S.sk[T.i]--;say(MARK[T.i][1]+' espera este turno. Falta poco.');pass()}this.draw()},
+ act:function(a,v){var me=this,t=T.i;
+  if(a==='roll'){if(S.busy)return;S.busy=true;S.die=1+rnd(6);var n=S.sl[t]?1:S.die;S.sl[t]=0;S.p[t]=Math.min(23,S.p[t]+n);beep(520,.08);this.draw();
+   if(S.p[t]===23){later(function(){S.busy=false;end('¡Primera ficha en la meta!','<div class="endq">Cada equipo dice la estrategia que más le ha servido.</div>')},600);return}
+   if(S.r.indexOf(S.p[t])>=0){later(function(){S.busy=false;if(!S.d.length)S.d=sh(TRIP.concat(lev?TRIPALL.concat(TRIPALL):[]));S.t=S.d.pop();stage('<div class="trip">'+S.t[0]+'</div><div class="row five">'+['triste','enfadado','nervioso','avergonzado','sorprendido','tranquilo'].map(function(e){return pic('feel',e,e)}).join('')+'</div>');dock([]);say('Un tropiezo. ¿Qué sientes?')},700);return}
+   later(function(){S.busy=false;say('');me.next()},700);return}
+  if(a==='feel'){beep(440,.06);S.f=v;stage('<div class="trip">'+S.t[0]+'</div><div class="row five">'+STRAT.map(function(s,i){return card('use',i,img(s[1])+'<span>'+s[0]+'</span>')}).join('')+'</div>');say('Te sientes '+v+'. ¿Qué te puede ayudar a seguir?');return}
+  if(a==='use'){var e=S.t[1],x=S.t[2];if(e==='back')S.p[t]=Math.max(0,S.p[t]-x);if(e==='skip')S.sk[t]=T.n>1?1:0;if(e==='slow')S.sl[t]=1;if(e==='others')for(var i=0;i<T.n;i++)if(i!==t)S.p[i]=Math.min(22,S.p[i]+x);if(e==='all')for(i=0;i<T.n;i++)S.p[i]=Math.max(0,S.p[i]+x);
+   S.busy=false;good(STRAT[+v][0]+'. Hazlo ahora con calma y seguimos.');this.next()}}},
+9:{t:'El Objeto Prohibido',fe:'ci',rules:['Los objetos que salen en la carta están prohibidos.','Toca el que falta.','Si te equivocas no pierdes: se pasa a la carta siguiente.'],x:'Con la carta de borde rojo es al contrario: toca el primer objeto de la fila de arriba.',
+ start:function(){S={o:SETS[rnd(SETS.length)],k:0,ok:0};this.neu();say('¿Qué objeto no está en la carta?')},
+ neu:function(){var a=sh(S.o);S.x=a[0];S.c=a.slice(1);S.red=lev&&rnd(2)===1;prog(S.k,10);
+  stage('<div class="c" style="display:grid;grid-template-columns:1fr 1fr;gap:.4em;border-width:12px;border-color:'+(S.red?'#c0261e':'#2560b8')+'" role="img" aria-label="Carta '+(S.red?'roja':'azul')+': '+S.c.join(', ')+'">'+S.c.map(function(w){return '<span style="width:min(13vh,24vw)">'+img(w)+'</span>'}).join('')+'</div>'+(lev?'<b>'+(S.red?'Borde rojo: el primero de arriba':'Borde azul: el que falta')+'</b>':'')+'<div class="row five">'+S.o.map(function(w){return pic('o',w,w)}).join('')+'</div>');dock([])},
+ act:function(a,v){if(S.wait)return;var r=S.red?S.c[0]:S.x;S.k++;if(v===r){S.ok++;good('¡Sí! '+v+'.')}else soft('Ese no se podía tocar. Era: '+r+'.');
+  if(S.k>=10){prog(10,10);return end('Se acabaron las diez cartas. '+S.ok+' acertadas entre todos.')}this.neu()}},
+10:{t:'Abejas y Flores',fe:'mt',rules:['Se gira una carta cada vez y todos cuentan por dentro.','Cuando una imagen sale por tercera vez, se toca «¡Abeja!».','Si se toca antes de tiempo, esa carta se descarta.'],x:'Ahora la abeja llega a la cuarta vez, y la carta descartada vuelve al final del mazo.',
+ start:function(){var i=['flor','mariposa','caracol','árbol','sol'];S={d:sh(i.concat(i,i,i)),k:-1,n:{},done:{},ok:0,miss:0};prog(0,5);this.draw();say('Giren la primera carta.')},
+ draw:function(){var w=S.w;stage('<div class="c big">'+(w?img(w)+'<span>'+w+'</span>':img('abeja')+'<span>'+(S.k<0?'Mazo':'Carta descartada')+'</span>')+'</div><b>Quedan '+(S.d.length-1-S.k)+' cartas</b>');dock([['bee','🐝 ¡Abeja!','main'],['next',S.k>=S.d.length-1?'Terminar':'Girar carta']]);prog(S.ok,5)},
+ act:function(a){var need=lev?4:3,w=S.w;
+  if(a==='bee'){if(!w)return;if(S.done[w])return say('Esa imagen ya tuvo su abeja.');if(S.n[w]===need){S.done[w]=1;S.ok++;good('¡Abeja! Es la '+(lev?'cuarta':'tercera')+' vez que sale: '+w+'.')}else{soft('Todavía no: '+w+' ha salido '+S.n[w]+(S.n[w]===1?' vez':' veces')+(lev?'. La carta vuelve al final del mazo.':'. La carta se descarta.'));S.n[w]--;if(lev)S.d.push(w);S.w=null}return this.draw()}
+  if(w&&S.n[w]===need&&!S.done[w]){S.done[w]=1;S.miss++;soft('Se ha escapado una abeja: '+w+' ya había salido '+need+' veces.')}else say('');
+  if(S.k>=S.d.length-1)return end('Se acabó la baraja. Abejas encontradas: '+S.ok+'.');
+  S.k++;S.w=S.d[S.k];S.n[S.w]=(S.n[S.w]||0)+1;this.draw()}},
+11:{t:'Ordena el Día',fe:'pl',turnos:1,rules:['Piensa cuál es el primer paso.','Toca los pasos en orden. Para quitar uno, tócalo arriba.','Después se cuenta la rutina en voz alta.'],x:'Hay cinco pasos y al final falta uno.',
+ start:function(){S={q:sh(DAYS).slice(0,3),k:0};this.neu()},
+ neu:function(){var d=S.q[S.k];S.l=lev?d[1]:d[2].map(function(i){return d[1][i]});S.tray=sh(S.l);while(S.tray.join()===S.l.join())S.tray=sh(S.l);S.put=[];S.talk=0;this.draw();say(d[0]+'. ¿Qué va primero?')},
+ draw:function(){prog(S.k,3);stage('<div class="slots">'+S.l.map(function(_,i){var w=S.put[i];return w?card('out',i,'<b>'+(i+1)+'</b>'+img(w)+'<span>'+w+'</span>',S.talk?'done':''):'<div class="c empty">'+(i+1)+'</div>'}).join('')+'</div><div class="slots">'+S.tray.filter(function(w){return S.put.indexOf(w)<0}).map(function(w){return pic('in',w,w)}).join('')+'</div>');
+  dock(S.talk?[['ok','Ya lo hemos hablado','main']]:[['chk','Comprobar','main']]);if(!S.talk)$('#dock button').disabled=S.put.length<S.l.length},
+ act:function(a,v){if(a==='ok'){S.k++;pass();if(S.k>=3){prog(3,3);return end('¡Tres rutinas ordenadas!')}return this.neu()}
+  if(S.talk)return;
+  if(a==='in'){S.put.push(v);beep(440,.05);return this.draw()}if(a==='out'){S.put.splice(+v,1);return this.draw()}
+  if(a==='chk'){var i=0;while(i<S.l.length&&S.put[i]===S.l[i])i++;if(i<S.l.length){S.put=S.put.slice(0,i);soft(i?'Hasta el paso '+i+' está bien. ¿Qué va después?':'Vamos a pensar otra vez cuál es el primero.');return this.draw()}
+   S.talk=1;var j=1+rnd(S.l.length-2),w=S.l[j];beep(660,.15);this.draw();if(lev){var c=document.querySelectorAll('.slots')[0].children[j];c.outerHTML='<div class="c empty">?</div>';say('Está en orden. Ahora falta un paso: ¿cuál es y qué pasaría sin él?','ok')}else say('Está en orden. ¿Qué pasaría si nos saltamos «'+w+'»?','ok')}}},
+12:{t:'¿Qué Ha Pasado?',fe:'fc',turnos:1,rules:['Lee lo que ha pasado.','Toca cómo te sentirías tú.','Pregunta si alguien se sentiría de otra manera. No hay respuestas malas.'],x:'Hay que encontrar dos emociones posibles para lo mismo.',
+ start:function(){S={q:sh(SIT).slice(0,6),k:0,e:[],all:[]};this.draw();say('¿Cómo te sentirías?')},
+ draw:function(){var q=S.q[S.k];prog(S.k,6);stage('<div class="c big" style="width:min(56vh,86vw);font-size:1.4em">'+img(q[1])+'<span>'+q[0]+'</span></div><div class="grid emo">'+EMO.map(function(w){return '<button class="c '+(S.e.indexOf(w)>=0?'done':'')+'" data-a="e" data-v="'+w+'"><span>'+img(w)+'</span><span>'+w+'</span></button>'}).join('')+'</div>');
+  $('.big img').style.width='min(17vh,34vw)';dock([['next',S.k===5?'Terminar':'Siguiente','main']]);$('#dock button').disabled=S.e.length<(lev?2:1)},
+ act:function(a,v){if(a==='e'){var i=S.e.indexOf(v);if(i>=0)S.e.splice(i,1);else{if(S.e.length>=(lev?2:1))S.e.shift();S.e.push(v)}beep(520,.07);say(!S.e.length?'¿Cómo te sentirías?':lev&&S.e.length<2?'Puede ser: '+v+'. Busca otra emoción posible.':'¿Alguien se sentiría de otra manera? Cuéntenlo.','ok');return this.draw()}
+  S.all.push([S.q[S.k][0],S.e.join(' o ')]);S.e=[];S.k++;pass();if(S.k>=6){prog(6,6);return end('¡Todas las situaciones emparejadas!','<div class="sum">'+S.all.map(function(x){return '<div>'+x[0]+': <b>'+x[1]+'</b></div>'}).join('')+'</div>')}say('¿Cómo te sentirías?');this.draw()}}
+};
+/* navegación */
+function reset(){ids.forEach(clearTimeout);ids=[];S={};say('');prog(0,0);dock([]);try{speechSynthesis.cancel()}catch(e){}}
+function begin(keep){reset();if(keep!==true)T.i=0;turns();rules();cur.start()}
+function rules(){var r=cur.rules.map(function(t,i){return '<li><b>'+(i+1)+'.</b> '+t+'</li>'}).join('');if(lev)r+='<li><b>Ampliado:</b> '+cur.x+'</li>';$('#rules').innerHTML='<ol>'+r+'</ol>';
+  $('#lv').innerHTML=['Básico','Ampliado'].map(function(t,i){return '<button data-l="'+i+'" class="'+(lev===i?'on':'')+'" aria-pressed="'+(lev===i)+'">'+t+'</button>'}).join(' ')}
+function menu(){cur=null;reset();turns();document.body.removeAttribute('data-fe');document.title='Juegos del aula en pantalla · Tool Box';$('#ttl').textContent='Juegos del aula en pantalla';$('#rules').hidden=true;$('#read').hidden=true;$('#lv').innerHTML='';$('#back').href='index.html';$('#back').textContent='← Tool Box';
+  stage('<nav class="menu" aria-label="Los doce juegos">'+Object.keys(G).map(function(n){var g=G[n],f=FE[g.fe];return '<a href="'+(g.url||'#'+n)+'" style="--m:'+f[1]+';--e:'+f[2]+'"><b>'+n+'. '+g.t+'</b><span>'+f[0]+'</span></a>'}).join('')+'</nav>')}
+function route(){num=+location.hash.slice(1);var g=G[num];if(!g||g.url)return menu();cur=g;lev=0;document.body.dataset.fe=g.fe;document.title=g.t+' · Tool Box';$('#ttl').textContent=g.t;$('#rules').hidden=false;$('#read').hidden=!('speechSynthesis' in window);$('#back').href='index.html#fe:'+g.fe;begin()}
+function fire(b){var a=b.dataset.a,v=b.dataset.v;if(b.disabled)return;
+  if(a==='_again')return begin(num===6);if(a==='_menu'){location.hash='';return}
+  if(a==='_teams'){T.n=T.n%4+1;return begin()}
+  if(cur&&!S.over)cur.act(a,v)}
+/* varios dedos a la vez: cada puntero se sigue por separado; si hay arrastre, no cuenta como toque */
+var P={};
+document.addEventListener('pointerdown',function(e){var b=e.target.closest('[data-a]');if(b)P[e.pointerId]=[b.dataset.a+'|'+b.dataset.v,e.clientX,e.clientY]});
+document.addEventListener('pointerup',function(e){var p=P[e.pointerId];delete P[e.pointerId];var b=e.target.closest&&e.target.closest('[data-a]');if(p&&b&&b.dataset.a+'|'+b.dataset.v===p[0]&&Math.abs(e.clientX-p[1])<40&&Math.abs(e.clientY-p[2])<40)fire(b)});
+document.addEventListener('pointercancel',function(e){delete P[e.pointerId]});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(b&&e.detail===0){var a=b.dataset.a,v=b.dataset.v;fire(b);var n=[].filter.call(document.querySelectorAll('[data-a]'),function(x){return x.dataset.a===a&&x.dataset.v===v})[0]||$('#dock button');if(n)n.focus()}
+  var l=e.target.closest('[data-l]');if(l){lev=+l.dataset.l;begin()}});
+$('#snd').onclick=function(){sound=!sound;this.setAttribute('aria-pressed',sound);this.textContent=sound?'Con sonido':'Sin sonido'};
+$('#full').onclick=function(){var d=document,r=d.documentElement;if(d.fullscreenElement)d.exitFullscreen();else if(r.requestFullscreen)r.requestFullscreen().catch(function(){})};
+if(!document.documentElement.requestFullscreen)$('#full').hidden=true;
+document.addEventListener('fullscreenchange',function(){$('#full').textContent=document.fullscreenElement?'Salir de pantalla completa':'Pantalla completa'});
+$('#read').onclick=function(){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(cur.rules.concat(lev?[cur.x]:[]).join(' '));u.lang='es-ES';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+window.addEventListener('hashchange',route);
+stage('<p>Cargando los pictogramas…</p>');
+fetch('descargas/pictogramas-arasaac.json').then(function(r){return r.json()}).then(function(d){PIC=d}).catch(function(){}).then(function(){route();if(!Object.keys(PIC).length)say('No se han podido cargar las imágenes. Los juegos funcionan solo con palabras.','no')});
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>

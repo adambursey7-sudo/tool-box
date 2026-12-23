@@ -170,7 +170,7 @@ main:focus{outline:none}nav::-webkit-scrollbar{display:none}
     <a class="card" href="#" data-go="juegos"><h3>Todo el banco de juegos</h3><p>Los doce juegos del aula, con tarjetas para imprimir.</p></a>
     <a class="card" href="generador.html"><h3>Generador de fichas</h3><p>Tarjetas con pictogramas de ARASAAC, listas para imprimir.</p></a>
     <a class="card" href="#" data-go="pautas"><h3>Tabla de pautas</h3><p>Las cinco funciones, con todo el grupo, TDAH y TEA.</p></a>
-    <a class="card" href="#" data-go="pantalla"><h3>Juegos en pantalla</h3><p>Diez juegos con tres niveles para el alumnado.</p></a>
+    <a class="card" href="#" data-go="pantalla"><h3>Juegos en pantalla</h3><p>Los doce juegos del aula para tableta y pizarra interactiva, y diez más con tres niveles.</p></a>
     <a class="card" href="#" data-go="series"><h3>Series de imágenes</h3><p>Frases, secuencias, qué ha pasado y qué pasará.</p></a>
     <a class="card" href="calma.html"><h3>Calma</h3><p>Semáforo de ruido, respiración, yoga y cuentos.</p></a>
     <a class="card" href="#" data-go="obs"><h3>Observación</h3><p>Registro de conductas y diario del docente.</p></a>
@@ -182,7 +182,7 @@ main:focus{outline:none}nav::-webkit-scrollbar{display:none}
 <section id="fe"><div id="feOut"></div></section>
 
 <section id="juegos">
-  <h2>Juegos del aula (sin pantalla)</h2>
+  <h2>Juegos del aula</h2>
   <p>Se juegan con cartulina, tarjetas, fichas y dados. Elige por la función que quieres trabajar. La versión general es la que se juega por defecto; los ajustes para TDAH y TEA están en <a href="#" data-go="pautas">Pautas</a>.</p>
   <div class="row" id="feFilter" role="group" aria-label="Filtrar por función ejecutiva"></div>
   <div class="grid" id="gameGrid"></div>
@@ -205,6 +205,7 @@ main:focus{outline:none}nav::-webkit-scrollbar{display:none}
   <h2>Juegos en pantalla</h2>
   <p>Pensados como apoyo para el alumnado, después de la propuesta del docente. Se abren en otra página y se vuelve con el botón «← Tool Box».</p>
   <div class="big">
+    <a class="card" href="aula.html"><h3>Los doce juegos del aula, en pantalla</h3><p>Los mismos juegos del banco para la tableta y la pizarra interactiva: por equipos, con nivel básico y ampliado y sin cronómetro.</p></a>
     <a class="card" href="juegos.html"><h3>Diez juegos con tres niveles</h3><p>Encuentra el diferente, busca las iguales, toca solo si es el modelo, el color de la tinta, parejas, repite la secuencia, qué falta, sílabas, primera letra y rimas. Con voz y filtros por fiesta.</p></a>
     <a class="card" href="flexibilidad.html"><h3>Cambia la regla (flexibilidad)</h3><p>Clasifica cartas por color, forma o número. La regla cambia y hay que darse cuenta. Tres niveles.</p></a>
     <a class="card" href="calma.html"><h3>Calma: juegos tranquilos</h3><p>Descanso activo, yoga, cuentos en movimiento y juegos de atención suave.</p></a>
@@ -323,12 +324,12 @@ fc:{d:'Cambiar de regla o de punto de vista cuando la situación cambia, sin que
 pl:{d:'Pensar los pasos antes de actuar y ordenarlos para llegar a una meta.',scr:[],ser:[['frase','Construye la frase'],['secuencia','Ordena la secuencia'],['pasado','¿Qué ha pasado?'],['despues','¿Qué pasará después?']]},
 re:{d:'Notar lo que se siente y elegir qué hacer con ello, sobre todo al perder o equivocarse.',scr:[['Página de calma: respiración, yoga y cuentos','calma.html'],['Semáforo de ruido','calma.html']],ser:[]}
 };
-function btns(g){var b=g.n<=8?'<button class="noprint" data-pc="'+g.n+'">Imprimir tarjetas</button> ':'';return b+(g.gen?'<a class="btn noprint" href="generador.html?p='+g.gen+'">'+(g.n<=8?'Con pictogramas':'Hacer las tarjetas con pictogramas')+'</a>':'')}
+function btns(g){var b='<a class="btn main noprint" href="'+(g.n===5?'flexibilidad.html':'aula.html#'+g.n)+'">Jugar en pantalla</a> '+(g.n<=8?'<button class="noprint" data-pc="'+g.n+'">Imprimir tarjetas</button> ':'');return b+(g.gen?'<a class="btn noprint" href="generador.html?p='+g.gen+'">'+(g.n<=8?'Con pictogramas':'Hacer las tarjetas con pictogramas')+'</a>':'')}
 function gameCard(g){return '<article class="card"><h3>'+g.n+'. '+g.t+'</h3><span class="tag '+FE[g.fe][1]+'">'+FE[g.fe][0]+(g.ap?' ('+g.ap+')':'')+'</span><span class="tag">'+g.area+'</span><span class="tag">'+g.ciclo+'</span><p><b>Cómo se juega.</b> '+esc(g.mec)+'</p><p><b>Material.</b> '+esc(g.mat)+'</p><p><b>Para subir el nivel.</b> '+esc(g.sube)+'</p>'+btns(g)+'</article>'}
 function drawFE(k){
   var f=FEI[k],p=PAUTAS.filter(function(x){return x.fe===k})[0],h='';
   h+='<div class="fehead '+k+'">'+SHAPE[k]+'<div><h2>'+FE[k][0]+'</h2><p style="margin:0">'+f.d+'</p></div></div>';
-  h+='<h3>Juegos del aula (sin pantalla)</h3><div class="grid">'+GAMES.filter(function(g){return g.fe===k}).map(gameCard).join('')+'</div>';
+  h+='<h3>Juegos del aula</h3><p>Se juegan en la mesa con las tarjetas. Si prefieres la tableta o la pizarra interactiva, cada uno tiene su versión en pantalla.</p><div class="grid">'+GAMES.filter(function(g){return g.fe===k}).map(gameCard).join('')+'</div>';
   h+='<h3>Pautas</h3><div class="cols3"><article class="card a"><b>Para todo el grupo</b><p>'+p.g+'</p></article><article class="card b2"><b>Se añade para el TDAH</b><p>'+p.tdah+'</p></article><article class="card c2"><b>Se añade para el TEA</b><p>'+p.tea+'</p></article></div>';
   h+='<h3>En pantalla y con imágenes</h3>';
   if(f.nota)h+='<p class="info">'+f.nota+'</p>';
@@ -451,7 +452,7 @@ $('#saveD').onclick=function(){diary.push({f:$('#dDate').value,a:$('#d1').value,
 $('#clearD').onclick=function(){if(confirm('¿Vaciar el diario?')){diary=[];store('diario',diary);drawD()}};
 drawD();
 /* plan del trimestre */
-var WEEKS=[['1','Presentación al grupo: qué vamos a practicar, las tarjetas de estrategia y la rutina de anticipar, jugar y cerrar. Juego 1.',null],['2–3','Control inhibitorio: juegos 1 y 2. Primer registro de conductas.','ci'],['4–5','Memoria de trabajo: juegos 3 y 4.','mt'],['6–7','Flexibilidad cognitiva: juego 5, versión general y ampliada. Segundo registro.','fc'],['8–9','Planificación: juegos 6 y 7.','pl'],['10–11','Regulación emocional: juego 8 y vuelta a los favoritos. Tercer registro.','re'],['12','Cierre: el grupo elige un juego y propone un cambio de regla. Diario final del docente.',null]];
+var WEEKS=[['1','Presentación al grupo: qué vamos a practicar, las tarjetas de estrategia y la rutina de anticipar, jugar y cerrar. Juego 1.',null],['2–3','Control inhibitorio: juegos 1, 2 y 9. Primer registro de conductas.','ci'],['4–5','Memoria de trabajo: juegos 3, 4 y 10.','mt'],['6–7','Flexibilidad cognitiva: juegos 5 y 12, el 5 en versión general y ampliada. Segundo registro.','fc'],['8–9','Planificación: juegos 6, 7 y 11.','pl'],['10–11','Regulación emocional: juego 8 y vuelta a los favoritos. Tercer registro.','re'],['12','Cierre: el grupo elige un juego y propone un cambio de regla. Diario final del docente.',null]];
 var planDone=store('plan')||[];
 function drawPlan(){$('#planOut').innerHTML=WEEKS.map(function(w,i){return '<div class="wk'+(planDone[i]?' done':'')+'"><input type="checkbox" data-w="'+i+'" '+(planDone[i]?'checked':'')+' aria-label="Hecho: semanas '+w[0]+'"><div><b>Semanas '+w[0]+'</b>'+w[1]+'</div>'+(w[2]?'<button class="noprint" data-go="fe:'+w[2]+'">Abrir</button>':'<span></span>')+'</div>'}).join('');
   $$('#planOut [data-w]').forEach(function(c){c.onchange=function(){planDone[+c.dataset.w]=c.checked;store('plan',planDone);drawPlan()}});
